@@ -359,3 +359,14 @@ The review found 10 QA tables and 22 production tables with effective privileges
 Production overgrant scope includes AI preferences, customer follow-up preferences/records, customer lifecycle events, recommendations/signals, referrals/attributions/commissions/opportunities, digital products and forum poll objects. Twelve customer lifecycle/AI/referral tables have no anon/public row policy in the inspected catalog; ordinary row access is therefore denied by RLS. Public product/forum/referral-offer policies are SELECT-only.
 
 This is an effective PostgreSQL ACL finding, not proof that ordinary public HTTP requests can invoke every privilege. No arbitrary SQL, SQL injection, PostgREST exploitability or exposed RPC path was tested. Review SECURITY DEFINER functions and other privileged routes before remediation. Prepare table-by-table least-privilege grants, preserve legitimate public reads, and change production only after explicit owner approval and rollback planning. No grants or RLS policies were changed.
+
+
+## 19. Database default-privilege root cause review — 12 December 2026
+
+A read-only catalog check found broad public-schema default table privileges in both environments. The QA default ACL (grantor `postgres`) and production default ACL (grantor `supabase_admin`) both grant anon and authenticated DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE and UPDATE on newly created public tables.
+
+The effective privilege check found authenticated TRUNCATE on 6 QA public tables and 31 production public tables; anon TRUNCATE on 6 QA and 18 production tables. RLS is enabled on the affected tables, but it does not govern TRUNCATE. This is not proof that a remote HTTP caller can execute TRUNCATE; no HTTP, SQL-injection, arbitrary SQL or exposed-RPC exploitability test was performed. It is nevertheless an excessive database privilege posture and a platform-wide release blocker.
+
+This also explains why individual table grants can recur on future tables. The separate [database default-privilege root-cause review](apep-command-centre-default-privilege-root-cause-review-20261212.md) defines the safe remediation approach: review and correct defaults for actual object-creating roles, then apply table-specific least-privilege grants while preserving legitimate public SELECT routes, followed by isolated tests and rollback planning.
+
+No default ACL, table ACL, RLS policy or function was changed. Production remediation requires explicit owner approval.
