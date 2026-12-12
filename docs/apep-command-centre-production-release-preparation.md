@@ -313,3 +313,22 @@ Key decisions:
 Only secret environment variable names were recorded. No secret values were read, copied, changed or exposed. No function, secret, provider, payment, Auth setting or deployment was modified.
 
 Next deliverable: a function-by-function production authorization matrix for owner, staff, agent/affiliate, admin and public actions, covering endpoint/RPC, role, business/branch scope, subscription gate, AAL2, service-role use, audit event and negative tests. This matrix will drive the minimal production function package; it remains source-only until reviewed and approved.
+
+
+## 16. Owner-approved authorization policy baseline — 12 December 2026
+
+The policy baseline and role boundaries are documented in [APEP production authorization matrix — owner-approved policy baseline v0.1](apep-command-centre-production-authorization-matrix-policy-baseline-20261212.md).
+
+This matrix was built from the Agent Operating Guide and the Owner Approval Register, not from the unapproved role-matrix draft. It preserves named identities, separate platform/business domains, default deny, package entitlement plus owner permission, scope-aware access, MFA, audit, separation of duties and the rule that unapproved actions remain held.
+
+The matrix incorporates:
+- Approved package role allocation: Package 1 (Business Owner + Cashier/POS, 2 seats); Package 2 (Business Owner + Business Administrator/Manager + Cashier/POS, 3 seats); Premium (Business Owner + Business Administrator/Manager + Accountant/Bookkeeper + Cashier/POS, 4 seats).
+- Owner-only employee invitation/account creation and permission changes; global username/password identity, no employee email requirement, 24-hour unused temporary-password expiry, forced change at first login and no owner visibility of permanent passwords.
+- Agent Applicant self-only boundaries; the owner's later product direction that qualified Agents/Affiliates use the same dashboard without paying the business-owner annual subscription. Exact qualified-agent action/territory schedule remains open.
+- The 9 December owner direction of a 7-day renewal warning and 1-day grace, then normal workspace lock and renewal-page redirect until APEP admin verifies payment and restores access.
+- The unresolved conflict between the later lock/redirect instruction and the earlier approved Business Owner view/export entitlement after expiry. Do not silently remove or implement the latter; obtain explicit owner resolution before production.
+- Finance preparer, independent reviewer, owner-authorised approver and payment executor separation; no self-approval; no unapproved numeric thresholds.
+- Temporary support access only by named case, owner consent, minimum scope and expiry; no emergency bypass.
+- Existing production AI authorization is user/conversation scoped, not Command Centre business/branch/staff scoped.
+
+The role-by-role draft and permission matrix v0.3 remains unapproved and must not be treated as a grant schedule. This policy baseline does not authorize accounts, role grants, thresholds, authentication configuration, schema/RLS changes, functions, payments or deployment.
