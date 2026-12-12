@@ -212,3 +212,13 @@ These findings do not establish public table access. They remain defense-in-dept
 
 Prepare a migration-by-migration production crosswalk from the exact QA migration sources to the live production catalog. For each migration, record its objects, dependencies, production overlap, QA-only assumptions, security implications and disposition: reuse existing production object, create a new production object, exclude from release, or unresolved pending source recovery. Then build the minimal ordered production migration set from reviewed source, not from the QA migration ledger. Keep it as source only until separately reviewed and approved.
 
+
+
+### 12.7 Migration-source provenance limitation
+
+The available QA static-audit report, `MIGRATION-STATIC-AUDIT-RESULTS-20261209.md` (updated 10 December), is a historical reconciliation snapshot. It covers 80 applied QA ledger entries and 62 numbered SQL source files at that time. It reports 21 ledger entries without a matching filename, 39 same-name/different-version entries, one same-version/different-name entry, and 18 recovered SQL archive files. The report explicitly states that clean replay and production readiness were not certified.
+
+The current live QA migration API now returns 124 entries, including later subscription, support, staff identity and task-management migrations. The historical 80-entry crosswalk must not be treated as a complete mapping of the current 124-entry ledger. Its unresolved 21/39 counts are historical findings, not current totals.
+
+Before a production migration set can be drafted, rebuild the source-to-ledger crosswalk against all 124 current entries. Keep separate columns for: exact original applied SQL recovered; exact source file available but not independently proven to match applied SQL; later patch or catalog corroboration only; proposal-only; and source missing. Do not use a later migration, a proposal, or a matching filename as a substitute for missing applied SQL. No reconstructed migration is to be placed in the executable numbered migration directory or applied to either Supabase project.
+
