@@ -222,3 +222,44 @@ The current live QA migration API now returns 124 entries, including later subsc
 
 Before a production migration set can be drafted, rebuild the source-to-ledger crosswalk against all 124 current entries. Keep separate columns for: exact original applied SQL recovered; exact source file available but not independently proven to match applied SQL; later patch or catalog corroboration only; proposal-only; and source missing. Do not use a later migration, a proposal, or a matching filename as a substitute for missing applied SQL. No reconstructed migration is to be placed in the executable numbered migration directory or applied to either Supabase project.
 
+
+
+## 13. Complete 124-entry QA migration source crosswalk — 12 December 2026
+
+A fresh filename-level reconciliation was completed against the live QA migration ledger (124 entries) and the most complete inspected source branch, `qa/nearby-lead-contact-details-20261211` (104 numbered SQL files, branch commit `b057346b02a6805b447f5c826de1bae9ae8708f1`). That branch is associated with draft PR #21 and is not merged. The crosswalk is saved separately:
+
+[APEP Certification QA 124-entry migration source crosswalk](apep-command-centre-qa-124-migration-source-crosswalk-20261212.md)
+
+### 13.1 Current filename-level result
+
+| Classification | Entries |
+| --- | ---: |
+| Exact version and name filename match | 28 |
+| Same name, different version prefix | 67 |
+| Same version prefix, different name | 1 |
+| Near-name candidate only | 5 |
+| Proposal only, not applied source | 1 |
+| No matching source file found | 22 |
+| **Total** | **124** |
+
+These are candidate filename relationships only. The 28 exact filename matches are not automatically certified as exact original applied SQL. The 67 same-name/different-version candidates are not proof of original migration identity. The repeated ledger migration names need version-specific provenance. The task-management SQL on its separate branch is explicitly proposal-only.
+
+The 5 near-name candidates consist of the customer-return discount/tax guard and four support workflow files whose candidate names omit the QA suffix and whose source timestamps differ. The 22 no-match entries include older certification/forum/product catalogue and Command Centre foundation gaps, two subscription authorization/scope entries, and the latest task-management entry.
+
+### 13.2 Source branch and deployment evidence
+
+The 104-file candidate branch is not merged. Draft PR #21's latest description records GitHub Actions jobs failing before any job step starts (`runner_id: 0`); SQL replay checks and Cloudflare QA deployment were therefore not verified. Do not treat branch presence, a successful Vercel preview, or an unexecuted workflow as evidence that the latest source was tested or deployed.
+
+The separate staff authentication Keycloak + Supabase Auth document is a design specification only. It explicitly prohibits provider configuration, secret creation, staff identity migration and deployment without separate review and approval. No Keycloak realm, client, provider, user, service account, host or secret has been created.
+
+### 13.3 Production overlap
+
+The 122-entry production migration ledger shares only one migration name with the 124-entry QA ledger: `establish_forum_schema_and_rls` (QA version `20260904203014`; production version `20260905045948`). Do not add a duplicate forum migration. No QA Command Centre migration name is already recorded in production history.
+
+The live schema inventory shows 79 QA tables and 55 production tables. The Command Centre-specific business, branch, purchasing, receipt, stock, POS, financial, storefront/marketing, staff, agent, owner-subscription, support and task object families have no same-named production table equivalents in the inspected production inventory. This does not rule out differently named equivalent functionality; compare object definitions and application contracts before proposing a new object.
+
+### 13.4 Release disposition
+
+The source crosswalk is now available, but it is not a production replay package. Do not copy the QA migration directory or alter either migration ledger. The next deliverable is a production-only object manifest for the minimum owner workspace release, with object-level evidence, existing-production equivalence, dependencies, RLS/grants, and tests. Only after that review may a minimal new production baseline be drafted and validated on a disposable isolated database.
+
+No production database, function, Auth setting, secret, payment service, website, DNS, route, customer record or deployment was changed.
