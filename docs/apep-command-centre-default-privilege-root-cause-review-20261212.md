@@ -56,3 +56,18 @@ The recommended remediation has two coordinated parts:
 This is a high-priority security gate. It must be resolved before the Command Centre production release and should also be reviewed as a platform-wide hardening item for existing production services.
 
 No SQL was executed to change ACLs. No RLS policy, function, secret, payment, website, DNS or deployment was changed.
+
+
+## 6. Function EXECUTE defaults and SECURITY DEFINER review
+
+The same default-privilege inspection found public-schema function defaults granting EXECUTE to both anon and authenticated roles in QA and production.
+
+Current function catalog counts:
+- QA: 107 functions with anon/authenticated EXECUTE; 6 anon-executable; 107 authenticated-executable; 98 SECURITY DEFINER functions, of which 66 are authenticated-executable and 2 anon-executable.
+- Production: 35 functions with anon/authenticated EXECUTE; 7 anon-executable; 33 authenticated-executable; 41 SECURITY DEFINER functions, of which 25 are authenticated-executable and 2 anon-executable.
+
+The two anonymous SECURITY DEFINER routes in QA are the public storefront reader and public order submission. The order submission validates store, product, price, stock and customer fields but has no explicit CAPTCHA/rate-limit/idempotency control in its definition. Production's two anonymous SECURITY DEFINER routes are public certificate verification (certificate number + verification code) and verified/active public provider listing.
+
+The full function ACL and definition review is documented in [APEP QA and production function-ACL review](apep-command-centre-function-acl-review-20261212.md). The QA authenticated role has USAGE on the private schema, while production authenticated/anon roles do not. The database session did not expose a readable PostgREST schema list, so QA private-schema non-exposure must be verified in the project API settings before release.
+
+Default function EXECUTE grants must be reviewed and narrowed alongside table defaults. No function was invoked for this review; no function grant or definition was changed.
