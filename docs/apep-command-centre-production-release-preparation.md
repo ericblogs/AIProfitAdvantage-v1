@@ -1,0 +1,110 @@
+# APEP Business Command Centre — Production Release Preparation
+
+**Status:** Release preparation branch only. Not deployed.  
+**Prepared:** 12 December 2026  
+**Source repositories:** `ericblogs/APEP-Command-Centre-QA` (application under development) and `ericblogs/AIProfitAdvantage-v1` (existing public production website).  
+**Production Supabase project:** `ccxxokxkxhakwwzqwqgn`  
+**QA Supabase project:** `bivuicydbggfpsdtcziy`
+
+## 1. Release objective
+
+Deliver the Business Command Centre as a separate, authenticated APEP application while preserving the existing public APEP education website and its live services. The Command Centre must use the production Supabase project, production-only configuration, reviewed database migrations and production Edge Functions. QA data, identities, credentials, guards and test fixtures must never be carried into production.
+
+## 2. Confirmed source assessment
+
+- The QA repository contains the larger owner workspace: business and branch profiles, catalogue, procurement, stock ledger, POS, manual payment records, journals, transfers, adjustments, tasks, alerts, reports, knowledge and audit history.
+- The QA frontend is explicitly pinned to the QA Supabase project. It must not be made production-ready by a search-and-replace of project URL or publishable key.
+- The production repository's existing `/command-centre/index.html` is only a small QA-gated analysis placeholder. It is not the full owner workspace and is also pinned to QA.
+- The existing public website is a separate static education/marketing site. Its current production files and services must be preserved.
+- The QA README explicitly records missing workflows and outstanding acceptance: staff memberships/delegated permissions, customer/CRM workflows, AI provider integration, payment-provider integrations, complete finance/accounting, browser sign-in and tenant-isolation checks, and other stock-path tests.
+- QA manual payment entries are records of money already received. They are not Paystack/PayPal checkout, settlement confirmation or automated payment collection.
+- The QA source and migration history are project-specific. Do not replay the entire QA migration history in production.
+
+## 3. Hosting and application boundary
+
+**Proposed architecture:** deploy the Command Centre as its own Cloudflare Pages application, separate from the existing public website and separate from the QA Pages project. Keep the current public website deployment and its root routes unchanged. Use a dedicated production application hostname only after the final hostname and DNS change are reviewed and approved.
+
+- Existing public website: `https://www.aiprofitadvantage.online/` — preserve.
+- Existing QA app: `https://apep-command-centre-qa.pages.dev` — keep isolated and clearly labelled QA.
+- Production app: dedicated Cloudflare Pages project and hostname — not yet created or connected.
+- Never point the QA Pages project at production credentials.
+- Never place Supabase secret/service-role keys in browser code, static assets, repository files, build output or public environment variables.
+
+## 4. Production identity and access requirements
+
+The production implementation must enforce access in the database and backend, not only in the interface.
+
+- Business owners authenticate and see only businesses they own or are explicitly authorised to manage.
+- APEP platform administration is a separate, explicitly granted platform role. Business ownership must not imply platform administration.
+- Staff access must use owner-created staff identities/usernames and scoped permissions. Do not require staff to supply personal email addresses or personal phone numbers as a condition of ordinary staff access.
+- Agent and affiliate are the same qualified account/dashboard experience, with access determined by the approved qualification and role rules.
+- Business-owner subscription expiry must enforce the agreed access policy: reminder warnings one week before expiry, a one-day grace period, then workspace lock and renewal route. Re-entry follows verified payment and APEP admin approval. No unverified client-side payment state may grant access.
+- No public self-registration, privilege escalation, cross-business data access or staff permission defaults may be introduced without approved backend controls and acceptance tests.
+
+## 5. Database migration reconciliation
+
+Before any production SQL is applied:
+
+1. Export/read the complete ordered migration lists from both Supabase projects and map each QA migration to its purpose, dependencies and production equivalent.
+2. Identify which tables, enums, functions, triggers, RLS policies, grants and private-schema functions already exist in production.
+3. Exclude QA-only user IDs, allowlists, synthetic fixtures, test-only guards, QA certificate verification settings, and any migration whose assumptions do not hold in production.
+4. Rebuild a minimal, ordered production migration set with idempotency and rollback/recovery notes. Do not blindly copy the QA migration ledger or mark old migrations as applied.
+5. Review every security-definer function, search path, owner check, role grant, RLS policy and exposed schema.
+6. Verify production backups/recovery options and execute the reviewed migrations only in a controlled maintenance window after explicit approval.
+7. Confirm migration history and schema state after execution before deploying the production app.
+
+**Current status:** production migration set has not yet been generated or applied. The complete per-migration dependency mapping is still required.
+
+## 6. Backend and secret inventory
+
+For every Command Centre Edge Function, document its purpose, caller, tables/RPCs used, authentication checks, required secrets and failure behaviour. Compare the QA function inventory with production. Deploy only reviewed production versions, one by one, with production secrets configured through Supabase's secret management. Do not copy QA secrets or test endpoints. Do not expose secret values in this document or source control.
+
+## 7. Release scope and acceptance gates
+
+### Required for a controlled first production release
+
+- Production authentication, account recovery and platform-owner role protection.
+- Business owner isolation and negative cross-tenant access tests.
+- Business profile, branches, catalogue and audit history.
+- Core procurement, posted stock ledger, POS sale completion and stock movement integrity.
+- Manual payment recording clearly labelled as management records, with balanced journals and outstanding balances.
+- Transfers, adjustments and reversals with idempotency, stock sufficiency and owner checks.
+- Tasks, alerts, reports and approved knowledge records.
+- Subscription access enforcement and verified renewal/approval path.
+- Mobile-friendly owner and staff workflows, accessible keyboard interaction and usable error handling.
+- Production monitoring, backup/recovery and documented rollback procedure.
+
+### Explicitly not represented as complete
+
+- Automated Paystack/PayPal collection, webhooks, settlement confirmation or refunds.
+- CRM/customer messaging, campaign publishing, bulk email or social publishing.
+- Full statutory accounting, tax compliance or audited financial statements.
+- Complete AI provider integration or automated business actions.
+- Offline desktop continuity. This remains a separately designed capability; the web app remains online-dependent until an offline-capable desktop/PWA architecture is implemented and tested.
+- Any workflow that is not present in the source and verified end-to-end.
+
+## 8. Evidence required before production traffic
+
+- A clean production build from the reviewed release branch with a recorded commit and reproducible build instructions.
+- Two or more synthetic production-test identities in a controlled test tenant, with verified tenant-isolation denial cases.
+- Authenticated browser acceptance for owner and staff flows on mobile and desktop.
+- Verified subscription expiry/renewal gates and role separation.
+- Database integrity checks for stock, sales, payment records, journals and reconciliation.
+- Edge Function authentication and permission tests.
+- No QA project URL, QA user ID, test certificate, QA-only flag or QA credential in production build output.
+- Successful Cloudflare preview and production deployment checks, plus smoke tests of the existing public website.
+- A rollback plan that restores the prior production route/build without deleting business records.
+
+## 9. Execution order
+
+1. **Source freeze and inventory:** identify the exact QA application commit, full source tree, migration list, Edge Function list and build/deployment commands.
+2. **Production architecture package:** finalize hosting boundary, identity model, subscription gate, production environment variables and backend dependency map.
+3. **Migration package:** create a clean production-only migration sequence and security review.
+4. **Release branch implementation:** adapt the full application for environment-based configuration, remove QA-only assumptions, add missing approved production gates, and create reproducible build output.
+5. **Focused release acceptance:** execute only the outstanding high-risk checks listed above. Do not repeat already evidenced transaction tests without a specific reason.
+6. **Production deployment:** after explicit go/no-go review, deploy the separate Cloudflare Pages app, configure the approved hostname, apply reviewed migrations and deploy reviewed functions.
+7. **Post-release verification:** confirm login, tenant isolation, subscription enforcement, core workflows and existing public website availability.
+
+## 10. Change-control boundary
+
+This branch and document are preparation only. No production database, migration, Edge Function, authentication setting, secret, customer record, public website, DNS record, Cloudflare production project or live payment configuration has been changed. Do not merge this plan into the production default branch or deploy it as application code. Production mutations require a reviewed release package and the owner's explicit approval at the point of execution.
