@@ -370,3 +370,16 @@ The effective privilege check found authenticated TRUNCATE on 6 QA public tables
 This also explains why individual table grants can recur on future tables. The separate [database default-privilege root-cause review](apep-command-centre-default-privilege-root-cause-review-20261212.md) defines the safe remediation approach: review and correct defaults for actual object-creating roles, then apply table-specific least-privilege grants while preserving legitimate public SELECT routes, followed by isolated tests and rollback planning.
 
 No default ACL, table ACL, RLS policy or function was changed. Production remediation requires explicit owner approval.
+
+
+## 20. Function EXECUTE default privileges and SECURITY DEFINER review — 12 December 2026
+
+The function ACL inventory is documented in [APEP QA and production function-ACL review](apep-command-centre-function-acl-review-20261212.md).
+
+Database default function privileges grant EXECUTE to anon and authenticated. The current catalog contains 98 QA SECURITY DEFINER functions (66 executable by authenticated, 2 by anon) and 41 production SECURITY DEFINER functions (25 executable by authenticated, 2 by anon). These counts do not by themselves prove a vulnerability; the functions require action-by-action review of caller identity, admin/owner/tenant checks, fixed search_path, row_security, input validation and output minimisation.
+
+The two QA anonymous SECURITY DEFINER routes are the published storefront reader and public storefront order submission. The order function validates the storefront, products, prices, stock and customer fields but has no explicit CAPTCHA/rate-limit/idempotency control in its definition. Add anti-abuse controls before production public ordering. Production anonymous SECURITY DEFINER routes are public certificate verification (certificate number + verification code) and verified/active provider listing.
+
+QA authenticated has USAGE on the private schema; production anon/authenticated do not. The SQL session did not provide a readable PostgREST exposed-schema list. Verify explicitly in project API settings that QA `private` is not exposed before release.
+
+The release plan must narrow default function EXECUTE privileges and explicitly grant only the required RPCs. No function was invoked for this review; no grant, function, schema or API setting was changed.
