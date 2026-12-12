@@ -296,3 +296,20 @@ The same catalog review found broad anon table grants, including TRUNCATE, on se
 - QA support/admin policies depend on `is_current_user_admin()`; map this to the production administrator allowlist/identity model before porting.
 
 No production migration, grant, RLS policy, function, Auth setting, secret, payment service, website, DNS record, customer data or deployment was changed.
+
+
+## 15. Edge Function and secret dependency review — 12 December 2026
+
+A read-only source review of selected production and QA Edge Functions is documented in [APEP Business Command Centre Edge Function dependency inventory](apep-command-centre-production-edge-function-dependency-inventory-20261212.md).
+
+Key decisions:
+- Production `apep-ai-generate` v17 has a real provider-call path, verifies the signed-in user and conversation owner, and records messages, usage and audit. It is user/conversation-scoped and does not check Command Centre business membership, branch scope or staff AAL2. Whether provider configuration is populated was not checked; operational readiness is not certified.
+- Production Growth Control Centre APIs are admin-only and bound to the existing `growth` schema/business. They are not the owner-facing Command Centre API.
+- Production acquisition telemetry and referral visit functions are single-website/customer-referral routes, not multi-tenant business APIs or agent identity services.
+- Production customer follow-up dispatch uses a private dispatch token and Brevo configuration for existing customer lifecycle emails. It is not the owner subscription reminder workflow.
+- QA staff auth remains fail-closed (HTTP 409); QA staff workspace uses service-role access and AAL2 but needs action-by-action review; QA owner checkout is test-mode-specific; QA AI Command Centre is mock/single-user scoped.
+- QA and production product payment initializers differ in versions and source hashes. Existing production payment functions and settings remain protected.
+
+Only secret environment variable names were recorded. No secret values were read, copied, changed or exposed. No function, secret, provider, payment, Auth setting or deployment was modified.
+
+Next deliverable: a function-by-function production authorization matrix for owner, staff, agent/affiliate, admin and public actions, covering endpoint/RPC, role, business/branch scope, subscription gate, AAL2, service-role use, audit event and negative tests. This matrix will drive the minimal production function package; it remains source-only until reviewed and approved.
