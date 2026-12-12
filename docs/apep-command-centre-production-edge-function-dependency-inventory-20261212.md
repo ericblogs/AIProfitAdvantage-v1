@@ -87,7 +87,7 @@ The source review identified environment variable *names* only. It did not retri
 - QA staff sign-in is intentionally blocked; the approved identity design is not implemented.
 - QA owner checkout is test-mode-specific.
 - QA AI Command Centre is mock/single-user scoped.
-- Production AI execution is real but currently user-scoped, not business-tenant-scoped.
+- The production AI function source contains a real provider-call path but is currently user-scoped, not business-tenant-scoped. Whether its provider configuration is populated was not checked, so current operational readiness is not certified.
 - Existing Growth APIs are admin-only and bound to the existing `growth` schema/business.
 - Public acquisition and referral collectors are specific to the current APEP website/customer referral model.
 - The existing follow-up dispatcher is for customer lifecycle emails, not owner subscription billing.
