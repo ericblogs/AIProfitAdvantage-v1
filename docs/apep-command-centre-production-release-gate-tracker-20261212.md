@@ -14,7 +14,7 @@
 | Production schema baseline | BLOCKED | QA has 79 tables; production 55; 12 shared, 67 QA-only and 43 production-only. No same-named production Command Centre business/branch/stock/POS/staff/subscription/support/task object families. Existing AI, referral, lifecycle, digital-product, forum and marketplace objects require object-level reuse review. |
 | Database default table ACL | BLOCKED | Public-schema default table ACLs grant broad privileges to anon and authenticated for future tables in both projects. RLS does not govern TRUNCATE. |
 | Database default function ACL | BLOCKED | Public-schema default function ACLs grant EXECUTE to anon and authenticated. Function-level grants and SECURITY DEFINER authorization require review. |
-| Data API private schema exposure | OPEN | QA authenticated has USAGE on `private`; the SQL session did not expose a readable PostgREST schema list. Verify `private` is not exposed in Supabase API settings. |
+| Data API private schema exposure | OPEN | QA anon has no USAGE on `private`, but authenticated does. The SQL session returned NULL for PostgREST `pgrst.db_schemas`; the effective exposed-schema list remains unverified. Confirm `private` is absent in Supabase API settings. |
 | Staff username/password identity | BLOCKED | QA staff broker deliberately returns HTTP 409 for login/create. Approved username-only design has no personal email requirement; QA identity table has nullable phone fields that must not become required. Keycloak/Supabase OIDC PoC is design-only. |
 | Staff workspace authorization | BLOCKED | `owner_set_permissions` lacks package/seat/module entitlement checks and AAL2 step-up; CORS is wildcard; stock adjustment auto-posts without D-47 approved threshold/independent approval; reports intentionally return 409 pending business scoping. |
 | Business subscription and renewal | BLOCKED | QA checkout requires Paystack test key and Turnstile. Latest owner direction is 7-day warning, 1-day grace, then normal workspace lock/renewal redirect until APEP admin verifies and restores. Earlier 3-day grace entry is historical; view/export after expiry remains unresolved. |
@@ -58,3 +58,17 @@
 Production remains on HOLD until all critical gates are evidenced as passed and the owner separately approves the specific production actions. A successful QA browser session or a deployed QA Pages site is not a production release certificate.
 
 No production migration, Edge Function deployment, Auth setting, secret, payment setting, DNS record, website route, publication, customer communication or customer-data operation was performed in this checkpoint.
+
+## 5. ACL follow-up checkpoint (12 December 2026)
+
+A fresh read-only QA catalog query confirmed the exact public-schema default ACL rows for both object creators, `postgres` and `supabase_admin`:
+
+- Tables: anon and authenticated inherit SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER and MAINTAIN.
+- Sequences: anon and authenticated inherit USAGE, SELECT and UPDATE.
+- Functions: anon and authenticated inherit EXECUTE.
+
+The QA schema privilege check found anon has no USAGE on `private`, while authenticated does. The SQL session returned NULL for `current_setting('pgrst.db_schemas', true)`; this does not disclose the effective PostgREST exposed-schema list. The API settings still need direct verification, and `private` must remain unexposed.
+
+A source-only proposal was added to the existing release-preparation branch: [APEP least-privilege default ACL proposal](apep-command-centre-least-privilege-default-acl-proposal-20261212.md). It documents the target default-deny posture, a non-executable SQL template, positive/negative disposable-database tests, and change-control gates. It intentionally does not change PUBLIC function defaults or existing object grants before their contracts are mapped.
+
+No QA or production ACL, grant, policy, function, API setting, secret, payment setting, customer record or deployment was changed. Production remains on HOLD.
