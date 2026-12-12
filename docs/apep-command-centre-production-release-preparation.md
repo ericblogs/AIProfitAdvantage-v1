@@ -20,7 +20,19 @@ Deliver the Business Command Centre as a separate, authenticated APEP applicatio
 - QA manual payment entries are records of money already received. They are not Paystack/PayPal checkout, settlement confirmation or automated payment collection.
 - The QA source and migration history are project-specific. Do not replay the entire QA migration history in production.
 
-## 3. Hosting and application boundary
+## 3. Verified Supabase service inventory
+
+A fresh read-only inventory was completed for both Supabase projects.
+
+- Production currently has 22 active Edge Functions. These include the existing Academy/Growth, digital-product entitlement, Paystack and PayPal payment services.
+- QA currently has 9 active Edge Functions. Seven are Command Centre/QA-specific: `apep-staff-workspace`, `apep-ai-business-command-centre-ui`, `apep-business-staff-auth`, `apep-owner-subscription-checkout`, `apep-u1-identity`, `apep-ai-business-command-centre` and `apep-certificate-verify`.
+- QA also has `initialize-paystack-product-payment` and `initialize-paypal-product-payment`, which share names with production functions. Same-name functions in different projects are not proof of identical source, configuration, secrets, or behaviour. Do not overwrite the existing production payment functions as part of this release.
+- The Command Centre-specific functions are not present in the production function inventory. They require source review, dependency mapping, secret inventory and production-safe deployment packages before use.
+- Production and QA migration histories are separate. QA includes many later operational migrations for stock costing, returns, staff permissions, nearby leads, subscription enforcement and support. They must be reconciled by schema object and dependency, not copied by timestamp or name.
+
+**Function release rule:** deploy only the minimum reviewed Command Centre functions. Preserve the current production payment functions and their secrets. Do not copy QA secrets or publish secret values in source control or this document.
+
+## 4. Hosting and application boundary
 
 **Proposed architecture:** deploy the Command Centre as its own Cloudflare Pages application, separate from the existing public website and separate from the QA Pages project. Keep the current public website deployment and its root routes unchanged. Use a dedicated production application hostname only after the final hostname and DNS change are reviewed and approved.
 
@@ -30,7 +42,7 @@ Deliver the Business Command Centre as a separate, authenticated APEP applicatio
 - Never point the QA Pages project at production credentials.
 - Never place Supabase secret/service-role keys in browser code, static assets, repository files, build output or public environment variables.
 
-## 4. Production identity and access requirements
+## 5. Production identity and access requirements
 
 The production implementation must enforce access in the database and backend, not only in the interface.
 
@@ -41,7 +53,7 @@ The production implementation must enforce access in the database and backend, n
 - Business-owner subscription expiry must enforce the agreed access policy: reminder warnings one week before expiry, a one-day grace period, then workspace lock and renewal route. Re-entry follows verified payment and APEP admin approval. No unverified client-side payment state may grant access.
 - No public self-registration, privilege escalation, cross-business data access or staff permission defaults may be introduced without approved backend controls and acceptance tests.
 
-## 5. Database migration reconciliation
+## 6. Database migration reconciliation
 
 Before any production SQL is applied:
 
@@ -54,10 +66,6 @@ Before any production SQL is applied:
 7. Confirm migration history and schema state after execution before deploying the production app.
 
 **Current status:** production migration set has not yet been generated or applied. The complete per-migration dependency mapping is still required.
-
-## 6. Backend and secret inventory
-
-For every Command Centre Edge Function, document its purpose, caller, tables/RPCs used, authentication checks, required secrets and failure behaviour. Compare the QA function inventory with production. Deploy only reviewed production versions, one by one, with production secrets configured through Supabase's secret management. Do not copy QA secrets or test endpoints. Do not expose secret values in this document or source control.
 
 ## 7. Release scope and acceptance gates
 
