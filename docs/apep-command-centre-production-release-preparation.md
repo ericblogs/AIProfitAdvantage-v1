@@ -137,3 +137,78 @@ A read-only source review was completed for the QA staff workspace, staff authen
 4. The service-role staff workspace function requires action-by-action authorization review, explicit CORS origins, audit coverage and tests for every privileged write.
 
 These are source-level findings, not speculative feature requests. They explain why the QA functions cannot safely be copied into production as-is. No function was deployed or modified.
+
+
+## 12. Live QA-versus-production inventory — 12 December 2026, 08:06 WAT
+
+This is a fresh, read-only snapshot from the Supabase project APIs and PostgreSQL catalog metadata. It supersedes older function and migration counts in this document where the values differ. No row contents, credentials, secret values or customer data were retrieved.
+
+### 12.1 Migration history
+
+| Environment | Project reference | Recorded migrations | Latest recorded migration |
+| --- | --- | ---: | --- |
+| Certification QA | `bivuicydbggfpsdtcziy` | 124 | `20261212010350_apep_qa_staff_task_management` |
+| Production | `ccxxokxkxhakwwzqwqgn` | 122 | `20261009150008_revoke_anon_access_from_private_ai_tables` |
+
+The similar totals do not mean the histories are equivalent. QA includes the separate Business Command Centre business foundation, purchasing, stock, POS, financial journals, returns, staff, tasks, subscriptions, support and agent/lead work. Production's recorded history is for the existing Academy, Growth, AI services, provider marketplace, forum and digital-product platform. Do not replay, copy or mark either history as applied in the other project.
+
+### 12.2 Edge Function inventory
+
+| Environment | Active functions |
+| --- | ---: |
+| Certification QA | 9 |
+| Production | 23 |
+
+The seven QA Command Centre-specific functions are:
+
+- `apep-business-staff-auth` — version 4; JWT verification disabled because it is a custom broker. Its deployed source deliberately returns HTTP 409 for both staff login and staff creation until the approved no-personal-email/no-personal-phone identity design is implemented.
+- `apep-staff-workspace` — version 10; JWT verification enabled. It uses the service-role client for selected staff operations. Its action-by-action authorization, origin allowlist, audit and least-privilege design require a complete production review.
+- `apep-owner-subscription-checkout` — version 4; QA-only Paystack test-key requirement, QA order-reference and metadata assumptions. Not deployable unchanged.
+- `apep-ai-business-command-centre` — version 6; hardcoded single QA user gate and mock/template responses. No real AI model calls. Not a production multi-tenant AI service.
+- `apep-u1-identity` — version 1; verifies an ordinary confirmed-email Auth session. It does not grant roles or implement the staff username/password flow.
+- `apep-ai-business-command-centre-ui` — version 3; serves a QA-only page with QA configuration.
+- `apep-certificate-verify` — version 4; QA certificate verification service. It is not a substitute for the separate production certificate-verification route.
+
+The two QA product-payment initializer functions have the same names as production functions, but their versions and source hashes differ. Production currently has `initialize-paystack-product-payment` version 25 and `initialize-paypal-product-payment` version 38; QA has version 4 of each. Preserve all existing production payment functions and their configuration. No function was deployed, replaced or changed.
+
+### 12.3 Database object comparison
+
+The QA catalog contains the Command Centre operational object families, including:
+
+- Businesses, branches, profiles and business audit history.
+- Business products, suppliers, purchase orders, goods receipts and stock locations/movements/transfers/adjustments.
+- POS sales, sale lines, payment records, inventory valuation and financial journals.
+- Storefronts, store items, marketing workspaces, drafts and offers.
+- Staff identities, memberships, branch access and permissions.
+- Customer/supplier returns, owner subscriptions, subscription orders and audit.
+- Agent accounts, lead locks/export history and referral attribution.
+- Support tickets, messages and events, plus task events.
+
+The production catalog does not currently show the corresponding Command Centre business-owner, branch, purchasing, stock-ledger, POS, staff-membership, owner-subscription, support-ticket or task-event tables. Production does contain separate Academy/Growth, digital-product, provider-marketplace, customer-follow-up and AI-service objects. Similar business terminology or existing `apep_*` tables must not be treated as schema equivalence.
+
+QA also contains synthetic/test records. They are evidence fixtures only and must not be copied to production.
+
+### 12.4 Security-advisor findings checked against effective grants
+
+The Supabase table inventory flagged RLS-disabled tables:
+
+- QA: `private.apep_legacy_qa_owner_access` and `private.certificate_verification_rate_limits`.
+- Production: `private.provider_governance_audit`.
+
+A separate read-only PostgreSQL privilege check found no anon schema usage or table privileges on these objects. Authenticated users have private-schema USAGE in QA but no SELECT/INSERT/UPDATE table privileges on the two flagged QA tables. In production, anon and authenticated users have no private-schema USAGE and no table privileges on the flagged production table.
+
+These findings do not establish public table access. They remain defense-in-depth and security-review items because RLS is disabled. Do not automatically enable RLS or add policies without first reviewing the intended trusted access path and required policy design. No RLS setting or grant was changed.
+
+### 12.5 Release disposition
+
+- The production Supabase project remains the existing Academy/Growth environment; it is not yet provisioned for the Command Centre.
+- The current QA schema and function inventory is not a production migration package.
+- The staff login broker is deliberately fail-closed; the staff workspace privileged action surface needs review; subscription checkout is test-only; and the AI Command Centre is mock-only.
+- The two existing production payment initializers must remain untouched.
+- The dedicated production Cloudflare Pages project and hostname remain uncreated/unconnected.
+- No production migration, function deployment, Auth setting, secret, payment setting, DNS record, website route or customer data was changed.
+
+### 12.6 Next engineering step
+
+Prepare a migration-by-migration production crosswalk from the exact QA migration sources to the live production catalog. For each migration, record its objects, dependencies, production overlap, QA-only assumptions, security implications and disposition: reuse existing production object, create a new production object, exclude from release, or unresolved pending source recovery. Then build the minimal ordered production migration set from reviewed source, not from the QA migration ledger. Keep it as source only until separately reviewed and approved.
+
