@@ -332,3 +332,19 @@ The matrix incorporates:
 - Existing production AI authorization is user/conversation scoped, not Command Centre business/branch/staff scoped.
 
 The role-by-role draft and permission matrix v0.3 remains unapproved and must not be treated as a grant schedule. This policy baseline does not authorize accounts, role grants, thresholds, authentication configuration, schema/RLS changes, functions, payments or deployment.
+
+
+## 17. Function-level authorization matrix and QA code findings — 12 December 2026
+
+The action-by-action source review is documented in [APEP production function authorization matrix — QA source findings](apep-command-centre-production-function-authorization-matrix-20261212.md).
+
+The QA `apep-staff-workspace` v10 function verifies the caller, checks active business membership/subscription, requires AAL2 for staff actions, and uses per-action permission flags and branch scope. It remains a QA implementation, not a production authorization certification.
+
+Three release blockers were identified:
+1. `owner_set_permissions` checks owner identity, active business/staff membership and subscription, but does not check package role/seat/module entitlement and does not call the AAL2 step-up helper. The production version must enforce both package entitlement and owner-assigned permission, and require step-up MFA for sensitive permission grants.
+2. `stock_adjustment_create` creates and immediately posts a stock adjustment. D-47 has no approved numeric thresholds; production must hold affected adjustments for independent approval until thresholds and workflow are approved.
+3. The staff function permits wildcard CORS while using service-role access. Production must use an explicit origin allowlist.
+
+The QA function also deliberately returns HTTP 409 for staff reports because current AI reports are owner-scoped and lack `business_id`. Keep this fail-closed behaviour until reports are business-scoped. POS manual payment recording remains a manual internal record with an idempotency key, not a provider payment transaction.
+
+No QA or production function, database, permission, grant, secret, payment setting, authentication provider, website, DNS or deployment was changed.
