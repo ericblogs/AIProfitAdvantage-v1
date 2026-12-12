@@ -383,3 +383,12 @@ The two QA anonymous SECURITY DEFINER routes are the published storefront reader
 QA authenticated has USAGE on the private schema; production anon/authenticated do not. The SQL session did not provide a readable PostgREST exposed-schema list. Verify explicitly in project API settings that QA `private` is not exposed before release.
 
 The release plan must narrow default function EXECUTE privileges and explicitly grant only the required RPCs. No function was invoked for this review; no grant, function, schema or API setting was changed.
+
+
+## 21. Consolidated production release gate tracker — 12 December 2026
+
+The current release disposition, evidence and ordered next work are consolidated in [APEP Business Command Centre production release gate tracker](apep-command-centre-production-release-gate-tracker-20261212.md).
+
+**Current decision: PRODUCTION RELEASE HOLD.** Environment isolation and preservation of existing production payment functions are confirmed. Migration-source provenance, production schema baseline, default table/function ACLs, private-schema exposure, staff identity, staff permission enforcement, subscription workflow, agent/affiliate permission scope, tenant-aware AI, public storefront anti-abuse, CI/clean replay and data-retention details remain open or blocked.
+
+The next work is security and source reconciliation in isolated environments, followed by a minimal production-specific baseline and function package. No production change is authorized by the tracker.
