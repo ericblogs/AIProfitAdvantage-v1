@@ -263,3 +263,36 @@ The live schema inventory shows 79 QA tables and 55 production tables. The Comma
 The source crosswalk is now available, but it is not a production replay package. Do not copy the QA migration directory or alter either migration ledger. The next deliverable is a production-only object manifest for the minimum owner workspace release, with object-level evidence, existing-production equivalence, dependencies, RLS/grants, and tests. Only after that review may a minimal new production baseline be drafted and validated on a disposable isolated database.
 
 No production database, function, Auth setting, secret, payment service, website, DNS, route, customer record or deployment was changed.
+
+
+## 14. Production object manifest and effective grant review — 12 December 2026
+
+A first object-level manifest is now saved at [APEP Business Command Centre production object manifest](apep-command-centre-production-object-manifest-20261212.md).
+
+The live table comparison is:
+
+| Measure | QA | Production |
+| --- | ---: | ---: |
+| Tables | 79 | 55 |
+| Same-named tables | 12 | 12 |
+| QA-only tables | 67 | — |
+| Production-only tables | — | 43 |
+
+The 12 shared tables are the Academy/certification, forum-core and digital-products objects. QA-only tables include the business owner/profile/branch foundation, operations and inventory, POS/finance, storefront/marketing, staff, agent/nearby-lead, business subscriptions, support and tasks. Production-only tables include existing AI, customer lifecycle/follow-up, referral/commission, digital-product entitlement, forum extensions and service-provider marketplace families.
+
+The manifest identifies reuse candidates but does not assume that similarly named or related systems are equivalent. In particular, production AI tables are currently user-scoped rather than business-tenant-scoped; existing referral commissions are tied to customer/product purchase events; digital-product entitlements are not annual business workspace subscriptions; and nearby-lead discovery is not the same as customer CRM.
+
+### 14.1 High-priority least-privilege finding
+
+A read-only PostgreSQL ACL check confirmed that the QA `anon` role has effective `SELECT`, `TRUNCATE`, `TRIGGER`, `REFERENCES` and `MAINTAIN` privileges on `public.apep_business_staff_permissions`. RLS is enabled and there is no anon row policy, so ordinary row access is denied by RLS. However, RLS does not govern TRUNCATE. This is an excessive grant that needs a reviewed least-privilege correction before release.
+
+The same catalog review found broad anon table grants, including TRUNCATE, on selected existing production tables such as `public.apep_ai_preferences`, `public.apep_customer_followups` and `public.apep_referral_commissions`, while their RLS policies are scoped to authenticated/admin/referrer roles. This is a production hardening issue. It is a catalog privilege finding only: no HTTP/PostgREST reachability or exploitability test was performed, and no grant was changed. Production grants must not be changed without explicit owner approval.
+
+### 14.2 Additional design reconciliations
+
+- QA `private.apep_employee_identities` contains nullable phone-related columns. The approved staff identity requirement remains username/password without requiring personal email or personal phone. These fields must not become required sign-in or recovery attributes.
+- QA subscription tables currently encode package codes, annual amounts and seat counts. Reconcile them with the approved commercial plan before drafting production checkout or entitlements.
+- QA `apep_tasks` has legacy owner policies alongside newer business/staff policies. Review the effective permissive-policy OR behaviour before designing production task access.
+- QA support/admin policies depend on `is_current_user_admin()`; map this to the production administrator allowlist/identity model before porting.
+
+No production migration, grant, RLS policy, function, Auth setting, secret, payment service, website, DNS record, customer data or deployment was changed.
