@@ -116,3 +116,24 @@ Before any production SQL is applied:
 ## 10. Change-control boundary
 
 This branch and document are preparation only. No production database, migration, Edge Function, authentication setting, secret, customer record, public website, DNS record, Cloudflare production project or live payment configuration has been changed. Do not merge this plan into the production default branch or deploy it as application code. Production mutations require a reviewed release package and the owner's explicit approval at the point of execution.
+
+
+## 11. Source-level review of QA backend functions
+
+A read-only source review was completed for the QA staff workspace, staff authentication, subscription checkout, AI Command Centre and identity functions.
+
+- `apep-business-staff-auth` is deployed as version 4 with platform JWT verification disabled because it implements its own login/create broker. Its current source deliberately returns HTTP 409 for both staff login and staff creation. The older username-to-email bridge below that guard is not the approved staff identity implementation. Production must not enable this function by simply removing the guard.
+- `apep-staff-workspace` is version 10 with JWT verification enabled. It creates a service-role client for controlled staff operations and performs owner, subscription, business, staff membership, branch and permission checks in the function. Its complete action surface and every service-role write still require security review before a production port.
+- `apep-owner-subscription-checkout` is version 4 and contains QA-specific checkout assumptions, including QA order-reference prefixes, QA payment metadata and test-mode credential checks. It is not production-ready and must not be deployed unchanged. The existing production Paystack/PayPal services must remain untouched.
+- `apep-ai-business-command-centre` is version 6 and hardcodes a single QA user ID as its access gate. Its responses are template/mock workflows; the source explicitly states that it makes no external model calls. It is not a production multi-tenant AI service and must not be made public by removing the QA allowlist.
+- `apep-u1-identity` verifies a confirmed-email Supabase Auth session and does not itself grant roles or replace RLS. It does not implement the agreed username/password staff login.
+- The separate `apep-ai-business-command-centre-ui` function serves a QA-only HTML page and embeds QA project configuration. It is not the production owner workspace.
+
+### Resulting implementation blockers
+
+1. The approved no-personal-email/no-personal-phone staff identity broker needs a production-safe implementation and review. The deployed QA broker is intentionally paused.
+2. Subscription checkout needs a production-specific flow aligned to the live Paystack setup, verified webhook/transaction confirmation, and administrator approval before restoring workspace access. QA references and test-mode assumptions must be removed without modifying existing product checkout services.
+3. The AI Command Centre needs a proper role/tenant authorization model and real provider integration with secrets held server-side. Current QA mock responses must remain labelled as mock and must not be represented as production AI capability.
+4. The service-role staff workspace function requires action-by-action authorization review, explicit CORS origins, audit coverage and tests for every privileged write.
+
+These are source-level findings, not speculative feature requests. They explain why the QA functions cannot safely be copied into production as-is. No function was deployed or modified.
