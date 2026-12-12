@@ -348,3 +348,14 @@ Three release blockers were identified:
 The QA function also deliberately returns HTTP 409 for staff reports because current AI reports are owner-scoped and lack `business_id`. Keep this fail-closed behaviour until reports are business-scoped. POS manual payment recording remains a manual internal record with an idempotency key, not a provider payment transaction.
 
 No QA or production function, database, permission, grant, secret, payment setting, authentication provider, website, DNS or deployment was changed.
+
+
+## 18. Full anonymous-role ACL inventory — 12 December 2026
+
+A complete read-only effective-privilege review is saved in [APEP QA and production anonymous-role ACL review](apep-command-centre-anon-acl-review-20261212.md).
+
+The review found 10 QA tables and 22 production tables with effective privileges for the `anon` role. RLS is enabled on all listed tables, but effective TRUNCATE privileges exist on 6 QA tables and 18 production tables. Several public/anon row policies are SELECT-only; they do not authorize writes. RLS does not govern TRUNCATE.
+
+Production overgrant scope includes AI preferences, customer follow-up preferences/records, customer lifecycle events, recommendations/signals, referrals/attributions/commissions/opportunities, digital products and forum poll objects. Twelve customer lifecycle/AI/referral tables have no anon/public row policy in the inspected catalog; ordinary row access is therefore denied by RLS. Public product/forum/referral-offer policies are SELECT-only.
+
+This is an effective PostgreSQL ACL finding, not proof that ordinary public HTTP requests can invoke every privilege. No arbitrary SQL, SQL injection, PostgREST exploitability or exposed RPC path was tested. Review SECURITY DEFINER functions and other privileged routes before remediation. Prepare table-by-table least-privilege grants, preserve legitimate public reads, and change production only after explicit owner approval and rollback planning. No grants or RLS policies were changed.
